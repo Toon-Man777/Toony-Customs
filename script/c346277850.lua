@@ -6,8 +6,8 @@ local GRANEL_ID = 04545683 -- Meklord Emperor Granel passcode
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	-- Synchro Summon procedure: 1 Tuner + 1+ non-Tuner Machine monsters
-	Synchro.AddProcedure(c, s.tuner_filter, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
+	-- Synchro Summon procedure: 1 Machine Tuner + 1+ non-Tuner Machine monsters
+	Synchro.AddProcedure(c, s.mtuner_filter, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
 
 	-- Grant Tuner status to "Meklord Emperor Granel" you control while this card is in the Extra Deck
 	local e0 = Effect.CreateEffect(c)
@@ -82,9 +82,9 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 
--- Any Tuner, or a face-up "Meklord Emperor Granel" you control
-function s.tuner_filter(c, sc, sumtype, tp)
-	return c:IsTuner(sc, sumtype, tp) or (c:IsFaceup() and c:IsCode(GRANEL_ID))
+-- Machine Tuner (including Granel granted Tuner status for this Synchro Summon)
+function s.mtuner_filter(c)
+	return c:IsType(TYPE_TUNER) and c:IsRace(RACE_MACHINE)
 end
 
 function s.granel_tuner_tg(e, c)

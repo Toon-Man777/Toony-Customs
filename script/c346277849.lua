@@ -6,11 +6,10 @@ local WISEL_ID = 68140974 -- Meklord Emperor Wisel passcode
 
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	-- Synchro Summon procedure: 1 Tuner + 1+ non-Tuner Machine monsters
-	Synchro.AddProcedure(c, s.tuner_filter, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
+	-- Synchro Summon procedure: 1 Machine Tuner + 1+ non-Tuner Machine monsters
+	Synchro.AddProcedure(c, s.mtuner_filter, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
 
 	-- Grant Tuner status to "Meklord Emperor Wisel" you control while this card is in the Extra Deck
-	-- (only usable as material for this card's Synchro Summon)
 	local e0 = Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_FIELD)
 	e0:SetCode(EFFECT_ADD_TYPE)
@@ -72,9 +71,9 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 
--- Any Tuner, or a face-up "Meklord Emperor Wisel" you control
-function s.tuner_filter(c, sc, sumtype, tp)
-	return c:IsTuner(sc, sumtype, tp) or (c:IsFaceup() and c:IsCode(WISEL_ID))
+-- Machine Tuner (including Wisel granted Tuner status for this Synchro Summon)
+function s.mtuner_filter(c)
+	return c:IsType(TYPE_TUNER) and c:IsRace(RACE_MACHINE)
 end
 
 function s.wisel_tuner_tg(e, c)
