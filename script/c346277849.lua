@@ -1,4 +1,4 @@
-l-- Meklord Astro Emperor Wisel
+-- Meklord Astro Emperor Wisel
 -- ID: 346277849
 local s, id = GetID()
 
@@ -45,7 +45,7 @@ function s.initial_effect(c)
 	local e3 = Effect.CreateEffect(c)
 	e3:SetType(EFFECT_TYPE_SINGLE)
 	e3:SetCode(EFFECT_EXTRA_ATTACK_MONSTER)
-	e3:SetValue(1) -- 1 extra monster attack + normal attack = up to 2 attacks on monsters
+	e3:SetValue(1)
 	c:RegisterEffect(e3)
 
 	-- Effect 4: Once per turn, when opponent activates a Spell (Quick Effect), negate and destroy
@@ -78,7 +78,6 @@ function s.tuner_op(e, tp, eg, ep, ev, re, r, rp, c, sg, mg)
 		Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_SMATERIAL)
 		local tc = g:Select(tp, 1, 1, nil):GetFirst()
 		if tc then
-			-- Temporarily treat selected Wisel as a Tuner during this Synchro check/summon
 			local e1 = Effect.CreateEffect(e:GetHandler())
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_ADD_TYPE)
@@ -119,7 +118,6 @@ function s.eqop(e, tp, eg, ep, ev, re, r, rp)
 		return
 	end
 	if not Duel.Equip(tp, tc, c, false) then return end
-	-- Tag this equip card as equipped by this card's own effect
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetProperty(EFFECT_FLAG_OWNER_RELATE)
