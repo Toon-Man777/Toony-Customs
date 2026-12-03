@@ -7,18 +7,28 @@ local WISEL_ID = 68140974 -- Meklord Emperor Wisel passcode
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	-- Synchro Summon procedure: 1 Tuner + 1+ non-Tuner Machine monsters
-	Synchro.AddProcedure(c, nil, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
+	Synchro.AddProcedure(c, s.tuner_filter, 1, 1, Synchro.NonTunerEx(Card.IsRace, RACE_MACHINE), 1, 99)
 
-	-- Treat 1 "Meklord Emperor Wisel" you control as a Tuner for this card's Synchro Summon
+	-- Grant Tuner status to "Meklord Emperor Wisel" you control while this card is in the Extra Deck
+	-- (only usable as material for this card's Synchro Summon)
 	local e0 = Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_FIELD)
-	e0:SetCode(EFFECT_SYNCHRO_MATERIAL_CUSTOM)
+	e0:SetCode(EFFECT_ADD_TYPE)
 	e0:SetRange(LOCATION_EXTRA)
 	e0:SetTargetRange(LOCATION_MZONE, 0)
-	e0:SetTarget(s.tuner_tg)
-	e0:SetOperation(s.tuner_op)
-	e0:SetValue(1)
+	e0:SetTarget(s.wisel_tuner_tg)
+	e0:SetValue(TYPE_TUNER)
 	c:RegisterEffect(e0)
+
+	-- Restrict Wisel's granted Tuner status so it can only be used for this card's Synchro Summon
+	local e0_lim = Effect.CreateEffect(c)
+	e0_lim:SetType(EFFECT_TYPE_FIELD)
+	e0_lim:SetCode(EFFECT_CANNOT_BE_SYNCHRO_MATERIAL)
+	e0_lim:SetRange(LOCATION_EXTRA)
+	e0_lim:SetTargetRange(LOCATION_MZONE, 0)
+	e0_lim:SetTarget(s.wisel_restrict_tg)
+	e0_lim:SetValue(s.synval)
+	c:RegisterEffect(e0_lim)
 
 	-- Effect 1: Once per turn, equip 1 Extra Deck monster your opponent controls
 	local e1 = Effect.CreateEffect(c)
@@ -62,32 +72,21 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 
-function s.wisel_filter(c)
+-- Any Tuner, or a face-up "Meklord Emperor Wisel" you control
+function s.tuner_filter(c, sc, sumtype, tp)
+	return c:IsTuner(sc, sumtype, tp) or (c:IsFaceup() and c:IsCode(WISEL_ID))
+end
+
+function s.wisel_tuner_tg(e, c)
 	return c:IsFaceup() and c:IsCode(WISEL_ID)
 end
 
-function s.tuner_tg(e, c, tuner, sc)
-	return sc == e:GetHandler() and s.wisel_filter(c)
+function s.synval(e, c)
+	return c ~= e:GetHandler()
 end
 
-function s.tuner_op(e, tp, eg, ep, ev, re, r, rp, c, sg, mg)
-	if not c then return true end
-	local g = Duel.GetMatchingGroup(s.wisel_filter, tp, LOCATION_MZONE, 0, nil)
-	if #g == 0 then return false end
-	if Duel.SelectYesNo(tp, aux.Stringid(id, 2)) then
-		Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_SMATERIAL)
-		local tc = g:Select(tp, 1, 1, nil):GetFirst()
-		if tc then
-			local e1 = Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetCode(EFFECT_ADD_TYPE)
-			e1:SetValue(TYPE_TUNER)
-			e1:SetReset(RESET_CHAIN)
-			tc:RegisterEffect(e1)
-			return true
-		end
-	end
-	return false
+function s.wisel_restrict_tg(e, c)
+	return c:IsFaceup() and c:IsCode(WISEL_ID) and not c:IsOriginalType(TYPE_TUNER)
 end
 
 function s.eqfilter(c)
